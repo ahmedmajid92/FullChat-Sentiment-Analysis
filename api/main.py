@@ -14,6 +14,7 @@ sys.path.insert(0, src_path)
 # Import your sentiment analysis system
 from core.sentiment_analyzer import SentimentAnalyzer
 from core.language_detector import LanguageDetector
+from data.word_lists import problem_keywords
 
 # Initialize FastAPI app
 app = FastAPI(
@@ -115,17 +116,7 @@ class ChatSentimentAnalyzer:
             if label in overall_sentiment_scores:
                 overall_sentiment_scores[label] += score
             
-            # Check for problem indicators
-            problem_keywords = [
-                # English
-                "problem", "issue", "bug", "error", "broken", "not working", "failed", "frustrated",
-                "disappointed", "angry", "help", "support", "complaint", "fix",
-                # Arabic
-                "مشكلة", "خطأ", "مشكلة تقنية", "لا يعمل", "محبط", "غاضب", "مساعدة", "دعم", "شكوى",
-                # Iraqi
-                "ماكو", "مشكلة", "مزعج", "ما يشتغل", "خرب", "تعبان"
-            ]
-            
+            # Check for problem indicators using imported problem_keywords
             if any(keyword in content.lower() for keyword in problem_keywords):
                 problem_indicators.append({
                     "message": content,
