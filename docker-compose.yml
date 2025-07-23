@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # REST API Service
+  sentiment-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - TORCH_DEVICE=cpu
+      - TRANSFORMERS_CACHE=/app/cache
+    volumes:
+      - ./logs:/app/logs
+      - ./feedback:/app/feedback
+      - model_cache:/app/cache
+    command: ["/app/start.sh", "api"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # Web Interface Service
+  sentiment-web:
+    build: .
+    ports:
+      - "7860:7860"
+    environment:
+      - TORCH_DEVICE=cpu
+      - TRANSFORMERS_CACHE=/app/cache
+    volumes:
+      - ./logs:/app/logs
+      - model_cache:/app/cache
+    command: ["/app/start.sh", "web"]
+    restart: unless-stopped
+
+  # Load Balancer (optional)
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - sentiment-api
+    restart: unless-stopped
+
+volumes:
+  model_cache:
+    driver: local
