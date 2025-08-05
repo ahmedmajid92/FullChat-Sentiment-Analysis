@@ -7,8 +7,16 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - TORCH_DEVICE=cpu
       - TRANSFORMERS_CACHE=/app/cache
+      - TORCH_DEVICE=cpu # Ensure CPU is used if no GPU
+    deploy:
+      resources:
+        limits:
+          memory: 8G # Increased from 2G for LLM support
+          cpus: '4.0'
+        reservations:
+          memory: 4G # Increased from 1G
+          cpus: '2.0'
     volumes:
       - ./logs:/app/logs
       - ./feedback:/app/feedback
@@ -27,10 +35,16 @@ services:
     ports:
       - "7860:7860"
     environment:
-      - TORCH_DEVICE=cpu
       - TRANSFORMERS_CACHE=/app/cache
+    deploy:
+      resources:
+        limits:
+          memory: 8G # Also increase for web if it runs analysis
+          cpus: '4.0'
+        reservations:
+          memory: 4G
+          cpus: '2.0'
     volumes:
-      - ./logs:/app/logs
       - model_cache:/app/cache
     command: ["/app/start.sh", "web"]
     restart: unless-stopped

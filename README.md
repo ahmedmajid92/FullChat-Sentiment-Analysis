@@ -25,6 +25,7 @@ A comprehensive, production-ready multilingual sentiment analysis system designe
 - **🧪 Comprehensive Testing Suite**: Full test coverage with pytest framework
 
 ### 🚀 Advanced Capabilities
+- **🤖 LLM Assistant Fallback**: Uses lightweight LLMs (`opt-1.3b`, `aragpt2-large`) to provide a verdict on problem resolution when the primary system is uncertain.
 - **📈 Performance Monitoring**: Built-in metrics and health checks
 - **🔄 Feedback System**: Learning capabilities with user feedback integration
 - **🏗️ Extensible Architecture**: Modular design for easy customization and extension
@@ -42,10 +43,11 @@ graph TB
     C -->|Arabic/Iraqi| E[Rule-based Analyzer]
     D --> F[Sentiment Analysis Engine]
     E --> F
-    F --> G[Problem Detection]
-    G --> H[Conversation Statistics]
-    H --> I[Formatted Output]
-    
+    F --> G{Problem Detected?}
+    G -->|Yes| H[LLM Assistant Verdict]
+    G -->|No| I[Formatted Output]
+    H --> I
+
     J[Web Interface] --> A
     K[REST API] --> A
     L[CLI] --> A
@@ -61,6 +63,7 @@ Chat Sentiment Analysis System
 ├── 🤖 AI Models
 │   ├── Zero-shot Classification (mDeBERTa-v3-base-xnli)
 │   ├── Rule-based Analysis (Enhanced multilingual keywords)
+│   └── LLM Assistants (OPT-1.3B, AraGPT2)
 │   └── Embedding-based (Available for future extensions)
 ├── 🖥️ User Interfaces
 │   ├── Command Line Interface (Direct execution)
@@ -87,6 +90,7 @@ llm_Chat_Sentiment_analysis/
 │   │   └── language_detector.py      # Multi-language detection system
 │   ├── 📂 models/                    # AI/ML analysis models
 │   │   ├── rule_based.py             # Rule-based sentiment analysis
+│   │   ├── llm_assistant.py          # LLM assistant for verdict
 │   │   ├── embedding_based.py        # Vector embedding analysis
 │   │   └── zero_shot.py              # Zero-shot classification
 │   ├── 📂 utils/                     # Utility functions and helpers
@@ -120,9 +124,9 @@ llm_Chat_Sentiment_analysis/
 
 ### 📋 Prerequisites
 - **Python**: 3.8 or higher (3.10+ recommended)
-- **Memory**: Minimum 4GB RAM (8GB+ recommended for large models)
-- **Storage**: ~3GB for models and dependencies
-- **Internet**: Required for initial model download
+- **Memory**: Minimum 16GB RAM (32GB+ recommended for production)
+- **Storage**: ~10GB for models and dependencies
+- **Internet**: Required for initial model download (approx. 5-7 GB)
 
 ### 💻 Installation Options
 
@@ -317,8 +321,9 @@ print(json.dumps(result, indent=2, ensure_ascii=False))
   },
   "problem": {
     "exists": true,
-    "description": "Detailed problem description",
-    "resolved": false
+    "description": "LLM Assistant Verdict: The customer's issue appears to be resolved after the agent provided a tracking number.",
+    "resolved": true,
+    "llm_reason": "The customer's issue appears to be resolved after the agent provided a tracking number."
   },
   "detailed_analysis": [
     {
@@ -409,11 +414,11 @@ services:
     deploy:
       resources:
         limits:
-          memory: 2G
-          cpus: '1.0'
+          memory: 8G
+          cpus: '4.0'
         reservations:
-          memory: 1G
-          cpus: '0.5'
+          memory: 4G
+          cpus: '2.0'
 ```
 
 ## 🧪 Testing and Validation

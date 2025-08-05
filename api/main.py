@@ -12,8 +12,7 @@ src_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'src')
 sys.path.insert(0, src_path)
 
 # Import your sentiment analysis system
-from core.sentiment_analyzer import SentimentAnalyzer
-from core.language_detector import LanguageDetector
+from core.conversation_analyzer import ChatSentimentAnalyzer
 from data.word_lists import problem_keywords
 
 # Initialize FastAPI app
@@ -33,10 +32,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Initialize analyzers globally (for better performance)
-sentiment_analyzer = SentimentAnalyzer()
-language_detector = LanguageDetector()
 
 # Pydantic models for request/response validation
 class ChatMessage(BaseModel):
@@ -71,111 +66,8 @@ class HealthResponse(BaseModel):
     timestamp: str
     version: str
 
-# Chat Sentiment Analyzer Class (same as in web_interface.py)
-class ChatSentimentAnalyzer:
-    def __init__(self, sentiment_analyzer, language_detector):
-        self.sentiment_analyzer = sentiment_analyzer
-        self.language_detector = language_detector
-    
-    def analyze_conversation(self, messages: List[Dict[str, str]]) -> Dict[str, Any]:
-        """Analyze the sentiment of an entire conversation"""
-        if not messages:
-            return {"error": "No messages provided"}
-        
-        # Analyze each message
-        message_results = []
-        overall_sentiment_scores = {"positive": 0, "negative": 0, "neutral": 0}
-        problem_indicators = []
-        
-        for msg in messages:
-            if "content" not in msg:
-                continue
-                
-            content = msg["content"]
-            role = msg.get("role", "unknown")
-            
-            # Skip assistant messages for sentiment analysis
-            if role == "assistant":
-                continue
-            
-            # Analyze sentiment
-            sentiment_result = self.sentiment_analyzer.analyze(content)
-            language = self.language_detector.detect_language(content)
-            
-            message_results.append({
-                "role": role,
-                "content": content,
-                "language": language,
-                "sentiment": sentiment_result
-            })
-            
-            # Accumulate overall sentiment
-            label = sentiment_result["polarity"]["label"].lower()
-            score = sentiment_result["polarity"]["score"]
-            
-            if label in overall_sentiment_scores:
-                overall_sentiment_scores[label] += score
-            
-            # Check for problem indicators using imported problem_keywords
-            if any(keyword in content.lower() for keyword in problem_keywords):
-                problem_indicators.append({
-                    "message": content,
-                    "sentiment": sentiment_result["polarity"]["label"]
-                })
-        
-        # Determine overall sentiment
-        total_scores = sum(overall_sentiment_scores.values())
-        if total_scores == 0:
-            overall_label = "Neutral"
-            overall_score = 0.5
-        else:
-            # Find dominant sentiment
-            max_sentiment = max(overall_sentiment_scores.items(), key=lambda x: x[1])
-            overall_label = max_sentiment[0].capitalize()
-            overall_score = max_sentiment[1] / len([m for m in messages if m.get("role") != "assistant"])
-        
-        # Determine if there's a problem
-        has_problem = len(problem_indicators) > 0
-        problem_resolved = False
-        
-        if has_problem:
-            # Check if problem seems resolved (positive sentiment in later messages)
-            last_user_messages = [m for m in message_results[-2:] if m["role"] == "user"]
-            if last_user_messages:
-                last_sentiment = last_user_messages[-1]["sentiment"]["polarity"]["label"]
-                problem_resolved = last_sentiment == "Positive"
-        
-        # Generate problem description
-        problem_description = "No issues detected"
-        if has_problem:
-            if any("notification" in p["message"].lower() or "اشعار" in p["message"] for p in problem_indicators):
-                problem_description = "Notifications issue requiring attention"
-            elif any("support" in p["message"].lower() or "دعم" in p["message"] for p in problem_indicators):
-                problem_description = "Unresolved support issue requiring attention"
-            else:
-                problem_description = "Technical or service issue detected"
-        
-        return {
-            "polarity": {
-                "label": overall_label,
-                "score": min(overall_score, 1.0)
-            },
-            "problem": {
-                "exists": has_problem,
-                "description": problem_description,
-                "resolved": problem_resolved
-            },
-            "detailed_analysis": message_results,
-            "conversation_stats": {
-                "total_messages": len(messages),
-                "user_messages": len([m for m in messages if m.get("role") == "user"]),
-                "assistant_messages": len([m for m in messages if m.get("role") == "assistant"]),
-                "sentiment_breakdown": overall_sentiment_scores
-            }
-        }
-
 # Initialize chat analyzer
-chat_analyzer = ChatSentimentAnalyzer(sentiment_analyzer, language_detector)
+chat_analyzer = ChatSentimentAnalyzer()
 
 # API Endpoints
 @app.get("/api/health", response_model=HealthResponse)
@@ -186,7 +78,8 @@ async def health_check():
     try:
         # Test the sentiment analyzer with a simple message
         test_message = "This is a test message"
-        test_result = sentiment_analyzer.analyze(test_message)
+        # Access the underlying analyzer for a simple health check
+        test_result = chat_analyzer.sentiment_analyzer.analyze(test_message)
         
         if test_result and "polarity" in test_result:
             status = "healthy"
