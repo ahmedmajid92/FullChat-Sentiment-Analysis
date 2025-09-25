@@ -87,12 +87,14 @@ llm_Chat_Sentiment_analysis/
 │   ├── 🚀 main.py                    # Main CLI application entry point
 │   ├── 📂 core/                      # Core analysis components
 │   │   ├── sentiment_analyzer.py     # Hybrid sentiment analysis engine
-│   │   └── language_detector.py      # Multi-language detection system
+│   │   ├── language_detector.py      # Multi-language detection system
+│   │   └── conversation_analyzer.py  # Conversation-level analysis system
 │   ├── 📂 models/                    # AI/ML analysis models
 │   │   ├── rule_based.py             # Rule-based sentiment analysis
 │   │   ├── llm_assistant.py          # LLM assistant for verdict
 │   │   ├── embedding_based.py        # Vector embedding analysis
-│   │   └── zero_shot.py              # Zero-shot classification
+│   │   ├── zero_shot.py              # Zero-shot classification
+│   │   └── llm_based.py              # LLaMA-based deep analysis system
 │   ├── 📂 utils/                     # Utility functions and helpers
 │   │   ├── vocabulary.py             # Dynamic vocabulary management
 │   │   ├── preprocessing.py          # Text preprocessing pipeline
@@ -104,18 +106,18 @@ llm_Chat_Sentiment_analysis/
 │       └── settings.py               # System-wide configuration
 ├── 📂 api/                           # REST API service
 │   ├── 🌐 main.py                    # FastAPI application
-│   ├── 🏃 run_api.py                 # API server startup script
-│   └── 📋 requirements.txt           # API-specific dependencies
+│   └── 🏃 run_api.py                 # API server startup script
 ├── 📂 tests/                         # Comprehensive test suite
 │   ├── test_sentiment.py             # Sentiment analysis validation
 │   ├── test_language_detection.py    # Language detection tests
 │   └── __init__.py                   # Test package initialization
+├── 📂 feedback/                      # User feedback storage
+│   └── sentiment_feedback.jsonl      # Stored user feedback for model improvement
 ├── 🌐 web_interface.py               # Gradio web interface
 ├── 🚀 run.py                         # Alternative startup script
 ├── 📄 sample_chat_data.json          # Sample data for testing
 ├── 📋 requirements.txt               # Main project dependencies
 ├── 🐳 Dockerfile                     # Docker container configuration
-├── 🐙 docker-compose.yml             # Multi-service Docker setup
 ├── ⚙️ setup.py                       # Package installation setup
 └── 📖 README.md                      # This comprehensive guide
 ```
